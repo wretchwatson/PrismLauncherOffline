@@ -1,0 +1,60 @@
+name: Build Linux Qt6 Portable
+
+on:
+  push:
+    branches:
+      - develop
+    paths:
+      - ".github/workflows/linux-portable.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-linux-portable:
+    name: "Build and package (Linux-Qt6-Portable)"
+    runs-on: ubuntu-24.04
+    env:
+      ARTIFACT_NAME: Linux
+      BUILD_PLATFORM: unofficial
+      BUILD_TYPE: Release
+      CMAKE_PRESET: linux
+      QT_VERSION: "6.10.2"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Setup dependencies
+        id: setup-dependencies
+        uses: ./.github/actions/setup-dependencies
+        with:
+          build-type: ${{ env.BUILD_TYPE }}
+          artifact-name: ${{ env.ARTIFACT_NAME }}
+          qt-version: ${{ env.QT_VERSION }}
+
+      - name: Configure
+        run: |
+          cmake --preset "$CMAKE_PRESET" -D VCPKG_HOST_TRIPLET="$VCPKG_TRIPLET" -D VCPKG_TARGET_TRIPLET="$VCPKG_TRIPLET"
+
+      - name: Build
+        run: |
+          cmake --build --preset "$CMAKE_PRESET" --config "$BUILD_TYPE" --parallel
+
+      - name: Short version
+        id: short-version
+        shell: bash
+        run: |
+          echo "version=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Package (Linux)
+        uses: ./.github/actions/package/linux
+        with:
+          version: ${{ steps.short-version.outputs.version }}
+          build-type: ${{ env.BUILD_TYPE }}
+          artifact-name: ${{ env.ARTIFACT_NAME }}
+          qt-version: ${{ env.QT_VERSION }}
