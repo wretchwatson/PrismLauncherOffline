@@ -49,6 +49,7 @@
 #include "net/PasteUpload.h"
 #include "tasks/Task.h"
 #include "tools/GenericProfiler.h"
+#include "ui/GuiUtil.h"
 #include "ui/InstanceWindow.h"
 #include "ui/MainWindow.h"
 #include "ui/ToolTipFilter.h"
@@ -97,6 +98,7 @@
 #include <QFileOpenEvent>
 #include <QIcon>
 #include <QLibraryInfo>
+#include <QMessageBox>
 #include <QList>
 #include <QNetworkAccessManager>
 #include <QStringList>
@@ -904,6 +906,8 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
 
         // Custom Flame API Key
         m_settings->registerSetting({ "FlameKeyOverride", "CFKeyOverride" }, "");
+        // Ask to fetch the official CurseForge app's core API key on first run
+        m_settings->registerSetting("FlameKeyShouldBeFetchedOnStartup", true);
 
         m_settings->registerSetting("FallbackMRBlockedMods", true);
         m_settings->registerSetting("ModrinthToken", "");
@@ -1402,6 +1406,31 @@ void Application::performMainStartupAction()
             qDebug() << "<> Showing window of instance " << m_instanceIdToShowWindowOf;
             showInstanceWindow(inst);
             return;
+        }
+    }
+    {
+        bool shouldFetch = m_settings->get("FlameKeyShouldBeFetchedOnStartup").toBool();
+        if (shouldFetch && !(capabilities() & SupportsFlame)) {
+            QMessageBox msgBox{ m_mainWindow };
+            msgBox.setWindowTitle(tr("Fetch CurseForge Core API key?"));
+            msgBox.setText(tr("Would you like to fetch the official CurseForge app's API key now?"));
+            msgBox.setInformativeText(
+                tr("Using the official CurseForge app's API key may break CurseForge's terms of service but should allow the launcher "
+                   "to download all mods in a modpack without you needing to download any of them manually."));
+            msgBox.setStandardButtons(QMessageBox::No | QMessageBox::Yes);
+            msgBox.setDefaultButton(QMessageBox::Yes);
+            msgBox.setModal(true);
+
+            const auto& result = msgBox.exec();
+
+            if (result == QMessageBox::Yes) {
+                const auto& apiKey = GuiUtil::fetchFlameKey();
+                if (!apiKey.isEmpty()) {
+                    m_settings->set("FlameKeyOverride", apiKey);
+                    updateCapabilities();
+                }
+            }
+            m_settings->set("FlameKeyShouldBeFetchedOnStartup", false);
         }
     }
     if (!m_mainWindow) {

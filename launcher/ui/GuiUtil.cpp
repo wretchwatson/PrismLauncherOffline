@@ -46,8 +46,11 @@
 #include <expected>
 #include <utility>
 
+#include <memory>
+
 #include "FileSystem.h"
 #include "logs/AnonymizeLog.h"
+#include "net/FetchFlameAPIKey.h"
 #include "net/NetJob.h"
 #include "net/PasteUpload.h"
 #include "ui/dialogs/CustomMessageBox.h"
@@ -82,6 +85,27 @@ QString truncateLogForMclogs(const QString& logContent)
     return logContent;
 }
 }  // namespace
+
+QString GuiUtil::fetchFlameKey(QWidget* parentWidget)
+{
+    ProgressDialog prog(parentWidget);
+    auto flameKeyTask = std::make_unique<FetchFlameAPIKey>();
+    prog.execWithTask(flameKeyTask.get());
+
+    if (!flameKeyTask->wasSuccessful()) {
+        auto message = QObject::tr("Fetching the Curseforge API key failed. Reason: %1").arg(flameKeyTask->failReason());
+        if (!(APPLICATION->capabilities() & Application::SupportsFlame)) {
+            message += "\n\n" + QObject::tr(
+                                    "Downloading Curseforge modpacks will not work unless you manually set a valid Curseforge Core API key "
+                                    "in the settings.");
+        }
+
+        CustomMessageBox::selectable(parentWidget, QObject::tr("Failed to fetch Curseforge API key."), message, QMessageBox::Critical)
+            ->exec();
+    }
+
+    return flameKeyTask->m_result;
+}
 
 Result<std::optional<QString>> GuiUtil::uploadPaste(const QString& name, const QFileInfo& filePath, QWidget* parentWidget)
 {

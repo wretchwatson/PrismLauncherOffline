@@ -128,6 +128,8 @@ set(NET_SOURCES
     net/RawHeaderProxy.h
     net/ApiHeaderProxy.h
     net/ApiRequest.h
+    net/FetchFlameAPIKey.cpp
+    net/FetchFlameAPIKey.h
     net/Request.cpp
     net/Request.h
     net/RPCSink.h

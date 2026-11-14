@@ -7,6 +7,7 @@
 #include "Result.h"
 
 namespace GuiUtil {
+QString fetchFlameKey(QWidget* parentWidget = nullptr);
 Result<std::optional<QString>> uploadPaste(const QString& name, const QFileInfo& filePath, QWidget* parentWidget);
 Result<std::optional<QString>> uploadPaste(const QString& name, const QString& data, QWidget* parentWidget);
 void setClipboardText(QString text);
