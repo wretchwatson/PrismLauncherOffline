@@ -49,17 +49,17 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           aqtversion: "==3.1.*"
-          version: "6.10.2"
+          version: "6.11.2"
           modules: qtimageformats qtnetworkauth
           cache: false
 
       - name: Configure
         run: |
-          cmake --preset windows_msvc -D VCPKG_HOST_TRIPLET=x64-windows -D VCPKG_TARGET_TRIPLET=x64-windows
+          cmake --preset ci -D VCPKG_HOST_TRIPLET=x64-windows -D VCPKG_TARGET_TRIPLET=x64-windows
 
       - name: Build
         run: |
-          cmake --build --preset windows_msvc --config $env:BUILD_TYPE --parallel
+          cmake --build --preset ci --config $env:BUILD_TYPE --parallel
 
       - name: Short version
         id: short-version
