@@ -48,7 +48,9 @@ jobs:
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
-          aqtversion: "==3.1.*"
+          # Use the same pinned aqtinstall commit as upstream CI; PyPI releases fail to
+          # locate the repository metadata for newer Qt versions on some mirrors.
+          aqtsource: git+https://github.com/miurahr/aqtinstall.git@16db45a70b5905ad596941b223469bc86a56901e
           version: "6.11.2"
           modules: qtimageformats qtnetworkauth
           cache: false
