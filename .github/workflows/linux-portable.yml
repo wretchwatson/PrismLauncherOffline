@@ -19,8 +19,8 @@ jobs:
       ARTIFACT_NAME: Linux
       BUILD_PLATFORM: unofficial
       BUILD_TYPE: Release
-      CMAKE_PRESET: linux
-      QT_VERSION: "6.10.2"
+      CMAKE_PRESET: ci
+      QT_VERSION: "6.11.2"
 
     steps:
       - name: Checkout
